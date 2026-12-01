@@ -24,6 +24,10 @@ public class Order {
         return status;
     }
 
+    public boolean hasItems() {
+        return !allItems.isEmpty();
+    }
+
     public void updateStatus(OrderStatus newStatus) {
 
 
