@@ -3,6 +3,7 @@ import model.OrderItem;
 import model.Order;
 import service.OrderService;
 import repository.ProductRepository;
+import service.ProductService;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -10,17 +11,16 @@ public class Main {
         Product mouse = new Product(102, "Mouse", 999.00);
         
         ProductRepository repository = new ProductRepository();
+        ProductService productService = new ProductService(repository);
 
-        repository.save(keyboard);
-        repository.save(mouse);
+        productService.registerProduct(keyboard);
+        productService.registerProduct(mouse);
 
-        Product product = repository.findById(101);
+        Product product = productService.getProduct(101);
 
         if (product != null) {
             System.out.println(product.getName());
             System.out.println(product.getPrice());
         }
-
-        System.out.println(repository.existsById(102));
     }
 }
