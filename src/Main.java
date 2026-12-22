@@ -1,26 +1,30 @@
 import model.Product;
-import model.OrderItem;
-import model.Order;
-import service.OrderService;
-import repository.ProductRepository;
-import service.ProductService;
+import repository.InMemoryInventoryRepository;
+import repository.InventoryRepository;
+import service.InventoryService;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        Product keyboard = new Product(101, "Kayboard", 2499.00);
-        Product mouse = new Product(102, "Mouse", 999.00);
-        
-        ProductRepository repository = new ProductRepository();
-        ProductService productService = new ProductService(repository);
+    public static void main(String[] args) {
 
-        productService.registerProduct(keyboard);
-        productService.registerProduct(mouse);
+        InventoryRepository repository =
+                new InMemoryInventoryRepository();
 
-        Product product = productService.getProduct(101);
+        InventoryService inventoryService =
+                new InventoryService(repository);
 
-        if (product != null) {
-            System.out.println(product.getName());
-            System.out.println(product.getPrice());
-        }
+        Product keyboard = new Product(101, "Keyboard", 2499);
+
+        inventoryService.addStock(keyboard.getId(), 10);
+
+        System.out.println(
+            "Available: " +
+            inventoryService.isStockAvailable(101, 7)
+        );
+
+        inventoryService.reduceStock(101, 7);
+
+        System.out.println(
+            "Remaining stock: " + repository.getStock(101)
+        );
     }
 }
