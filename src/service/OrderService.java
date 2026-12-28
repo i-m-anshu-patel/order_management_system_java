@@ -5,6 +5,11 @@ import model.OrderItem;
 
 public class OrderService {
     
+    private final InventoryService inventoryService;
+
+    public OrderService(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
+    }
     public void addItem(Order order, OrderItem item) {
         order.addItem(item);
     }
@@ -17,14 +22,32 @@ public class OrderService {
         order.updateStatus(OrderStatus.CONFIRMED);
     }
 
-    public String placeOrder(Order order) {
+    public void placeOrder(Order order) {
         if (order == null) {
             throw new IllegalArgumentException("No Orders to Place");
         }
         if (!order.hasItems()) {
             throw new IllegalStateException("Cannot place an empty order");
         }
-        confirmOrder(order);
-        return "Confirmed";
+
+        for (OrderItem item : order.getItems()) {
+            int productId = item.getProduct().getId();
+            int quantity = item.getQuantity();
+
+            if (!inventoryService.isStockAvailable(productId, quantity)) {
+                throw new IllegalStateException(
+                    "Insufficient stock for " +
+                    item.getProduct().getName()
+                );
+            }
+        }
+
+        for (OrderItem item : order.getItems()) {
+            inventoryService.reduceStock(
+                item.getProduct().getId(),
+                item.getQuantity()
+            );
+        }
+        order.updateStatus(OrderStatus.CONFIRMED);
     }
 }

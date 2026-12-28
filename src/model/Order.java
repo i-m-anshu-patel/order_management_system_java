@@ -2,6 +2,7 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public class Order {
     private List<OrderItem> allItems = new ArrayList<>();
@@ -26,6 +27,10 @@ public class Order {
 
     public boolean hasItems() {
         return !allItems.isEmpty();
+    }
+
+    public List<OrderItem> getItems() {
+        return Collections.unmodifiableList(allItems);
     }
 
     public void updateStatus(OrderStatus newStatus) {
