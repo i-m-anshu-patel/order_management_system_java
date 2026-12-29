@@ -2,6 +2,8 @@ package service;
 import model.Order;
 import model.OrderStatus;
 import model.OrderItem;
+import java.util.List;
+import java.util.ArrayList;
 
 public class OrderService {
     
@@ -29,6 +31,9 @@ public class OrderService {
         if (!order.hasItems()) {
             throw new IllegalStateException("Cannot place an empty order");
         }
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new IllegalStateException("Only CREATED orders can be placed");
+        }
 
         for (OrderItem item : order.getItems()) {
             int productId = item.getProduct().getId();
@@ -42,12 +47,26 @@ public class OrderService {
             }
         }
 
-        for (OrderItem item : order.getItems()) {
-            inventoryService.reduceStock(
-                item.getProduct().getId(),
-                item.getQuantity()
-            );
+        List<OrderItem> deductedItems = new ArrayList<>();
+        try {
+             for (OrderItem item : order.getItems()) {
+                inventoryService.reduceStock(
+                    item.getProduct().getId(),
+                    item.getQuantity()
+                );
+                deductedItems.add(item);
+             }
+             order.updateStatus(OrderStatus.CONFIRMED);
+        } catch (RuntimeException e) {
+            for (OrderItem item : deductedItems) {
+                inventoryService.addStock(
+                    item.getProduct().getId(),
+                    item.getQuantity()
+                );
+                throw e;
+             }
         }
+       
         order.updateStatus(OrderStatus.CONFIRMED);
     }
 }
